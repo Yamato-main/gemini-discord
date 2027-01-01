@@ -9,25 +9,27 @@ import { daemonRequest } from './client.js';
 import { authorizeMcpToolAction, formatPermissionDenial } from '../daemon/permissions.js';
 
 export function registerHistoryTool(server: McpServer, config: Config): void {
-  server.tool(
+  server.registerTool(
     'discord_history',
-    'Read recent Discord message exchanges and the conversation memory buffer. Use this to see what has been discussed.',
     {
-      limit: z
-        .number()
-        .min(1)
-        .max(30)
-        .default(10)
-        .optional()
-        .describe('Number of recent exchanges to return (1-30, default 10)'),
-      channel_id: z
-        .string()
-        .describe('Explicit channel ID to get history for. DM channel IDs work here too.'),
-      scope: z
-        .enum(['current', 'archived', 'all'])
-        .default('current')
-        .optional()
-        .describe('Whether to read only the active conversation, only archived sessions, or both.'),
+      description: 'Read recent Discord message exchanges and the conversation memory buffer. Use this to see what has been discussed.',
+      inputSchema: {
+        limit: z
+          .number()
+          .min(1)
+          .max(30)
+          .default(10)
+          .optional()
+          .describe('Number of recent exchanges to return (1-30, default 10)'),
+        channel_id: z
+          .string()
+          .describe('Explicit channel ID to get history for. DM channel IDs work here too.'),
+        scope: z
+          .enum(['current', 'archived', 'all'])
+          .default('current')
+          .optional()
+          .describe('Whether to read only the active conversation, only archived sessions, or both.'),
+      },
     },
     async ({ limit, channel_id, scope = 'current' }) => {
       const gate = authorizeMcpToolAction('history', config);

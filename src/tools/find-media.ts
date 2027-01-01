@@ -10,12 +10,14 @@ import { authorizeMcpToolAction, formatPermissionDenial } from '../daemon/permis
 const execFileAsync = promisify(execFile);
 
 export function registerFindMediaTool(server: McpServer, config: Config) {
-  server.tool(
+  server.registerTool(
     'discord_find_media',
-    'Find local media files on the host machine using mdfind (macOS). Use this when the user asks for images, videos, audio, screenshots, or other media from their device.',
     {
-      query: z.string().describe('Search query (e.g. "luffy", "screenshot")'),
-      limit: z.number().optional().describe('Maximum results to return. Default 15.'),
+      description: 'Find local media files on the host machine using mdfind (macOS). Use this when the user asks for images, videos, audio, screenshots, or other media from their device.',
+      inputSchema: {
+        query: z.string().describe('Search query (e.g. "luffy", "screenshot")'),
+        limit: z.number().optional().describe('Maximum results to return. Default 15.'),
+      },
     },
     async ({ query, limit = 15 }) => {
       const gate = authorizeMcpToolAction('media_search', config);
