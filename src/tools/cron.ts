@@ -13,21 +13,23 @@ import {
 } from './pending-delivery.js';
 
 export function registerCronTools(server: McpServer, config: Config) {
-  server.tool(
+  server.registerTool(
     'discord_cron',
-    'Manage scheduled messages and reminders. Actions: "schedule_reminder", "schedule_cron", "list", "delete".',
     {
-      action: z.enum(['schedule_reminder', 'schedule_cron', 'list', 'delete']).describe('The cron action to perform.'),
-      message: z.string().optional().describe('The exact final Discord message to send (required for schedule actions).'),
-      cron_expression: z.string().optional().describe('The cron schedule expression, e.g. "0 9 * * *" (required for schedule_cron).'),
-      delay_minutes: z.number().positive().optional().describe('Delay in minutes before reminder fires.'),
-      delay_hours: z.number().positive().optional().describe('Additional delay in hours.'),
-      delay_days: z.number().positive().optional().describe('Additional delay in days.'),
-      deliver_at: z.string().optional().describe('Optional ISO-8601 timestamp for when to fire.'),
-      channel_id: z.string().optional().describe('Explicit target Discord channel ID. Required for schedule actions unless channel_name is provided.'),
-      channel_name: z.string().optional().describe('Explicit target Discord channel name. Required for schedule actions unless channel_id is provided.'),
-      run_once: z.boolean().optional().describe('Whether this job should delete itself after first run. Defaults to true for reminders.'),
-      job_id: z.string().optional().describe('The ID of the job to delete (required for delete).'),
+      description: 'Manage scheduled messages and reminders. Actions: "schedule_reminder", "schedule_cron", "list", "delete".',
+      inputSchema: {
+        action: z.enum(['schedule_reminder', 'schedule_cron', 'list', 'delete']).describe('The cron action to perform.'),
+        message: z.string().optional().describe('The exact final Discord message to send (required for schedule actions).'),
+        cron_expression: z.string().optional().describe('The cron schedule expression, e.g. "0 9 * * *" (required for schedule_cron).'),
+        delay_minutes: z.number().positive().optional().describe('Delay in minutes before reminder fires.'),
+        delay_hours: z.number().positive().optional().describe('Additional delay in hours.'),
+        delay_days: z.number().positive().optional().describe('Additional delay in days.'),
+        deliver_at: z.string().optional().describe('Optional ISO-8601 timestamp for when to fire.'),
+        channel_id: z.string().optional().describe('Explicit target Discord channel ID. Required for schedule actions unless channel_name is provided.'),
+        channel_name: z.string().optional().describe('Explicit target Discord channel name. Required for schedule actions unless channel_id is provided.'),
+        run_once: z.boolean().optional().describe('Whether this job should delete itself after first run. Defaults to true for reminders.'),
+        job_id: z.string().optional().describe('The ID of the job to delete (required for delete).'),
+      },
     },
     async ({ action, message, cron_expression, delay_minutes, delay_hours, delay_days, deliver_at, channel_id, channel_name, run_once, job_id }) => {
       const gate = authorizeMcpToolAction('cron', config);

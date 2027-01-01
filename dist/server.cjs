@@ -22090,38 +22090,40 @@ function pathForKind(kind) {
 
 // src/tools/admin.ts
 function registerAdminTool(server2, config3) {
-  server2.tool(
+  server2.registerTool(
     "discord_admin",
-    [
-      "Administrative actions for the Discord bridge. Actions:",
-      '\u2022 "status" \u2014 check health, config, and connected channels',
-      '\u2022 "restart" \u2014 restart the daemon process',
-      '\u2022 "reset" \u2014 clear the current conversation and archive the session',
-      '\u2022 "channels" \u2014 list discovered channels (optional query filter)',
-      '\u2022 "channel_allowlist_add" \u2014 add a channel to the allowed channels list',
-      '\u2022 "channel_allowlist_remove" \u2014 remove a channel from the allowed channels list',
-      '\u2022 "users" \u2014 list discovered server users or resolve a user lookup hint (use when [Mentions] has no matching human, or the target is ambiguous)',
-      '\u2022 "allowlist_add" \u2014 add a human user to the guest allowlist (never the bot itself; resolve with users discovery first)',
-      '\u2022 "allowlist_remove" \u2014 remove a human user from the guest allowlist',
-      `\u2022 "set_presence" \u2014 change the bot's online status and activity`,
-      '\u2022 "kick" \u2014 remove a member from the server',
-      '\u2022 "timeout" \u2014 apply a communication timeout (up to 28 days)',
-      '\u2022 "remove_timeout" \u2014 remove an active timeout from a member',
-      '\u2022 "workflow" \u2014 start a monitored workflow thread for a task'
-    ].join("\n"),
     {
-      action: external_exports.enum(["status", "restart", "reset", "channels", "channel_allowlist_add", "channel_allowlist_remove", "users", "allowlist_add", "allowlist_remove", "set_presence", "kick", "timeout", "remove_timeout", "workflow"]).describe("The administrative action to perform."),
-      query: external_exports.string().optional().describe("Optional channel/user name, mention, ID, or partial string to filter discovery actions."),
-      task: external_exports.string().optional().describe("Description of the task for the workflow (required for workflow action)."),
-      channel_id: external_exports.string().optional().describe("Explicit Discord channel ID for reset, workflow, or channel allowlist actions."),
-      all: external_exports.boolean().optional().describe("If true, lists all channels in the guild, even those not currently allowlisted (only for channels action)."),
-      status: external_exports.enum(["online", "idle", "dnd", "invisible"]).optional().describe("Bot online status (only for set_presence)."),
-      activity_type: external_exports.enum(["playing", "watching", "listening", "competing"]).optional().describe("Activity type (only for set_presence)."),
-      activity_name: external_exports.string().optional().describe('Activity name, e.g. "with fire" (only for set_presence).'),
-      user_id: external_exports.string().optional().describe('Stable numeric Discord user ID of the human member to moderate or allowlist. Required for allowlist/moderation. Run action "users" first when the request mentions another person, "the other user", a display name, or @mention.'),
-      guild_id: external_exports.string().optional().describe("Discord server/guild ID. Defaults to the configured server (only for kick/timeout/remove_timeout)."),
-      reason: external_exports.string().optional().describe("Optional audit-log reason (only for kick/timeout/remove_timeout)."),
-      duration_minutes: external_exports.number().optional().describe("Timeout duration in minutes. Required for timeout. Maximum 40320 (28 days).")
+      description: [
+        "Administrative actions for the Discord bridge. Actions:",
+        '\u2022 "status" \u2014 check health, config, and connected channels',
+        '\u2022 "restart" \u2014 restart the daemon process',
+        '\u2022 "reset" \u2014 clear the current conversation and archive the session',
+        '\u2022 "channels" \u2014 list discovered channels (optional query filter)',
+        '\u2022 "channel_allowlist_add" \u2014 add a channel to the allowed channels list',
+        '\u2022 "channel_allowlist_remove" \u2014 remove a channel from the allowed channels list',
+        '\u2022 "users" \u2014 list discovered server users or resolve a user lookup hint (use when [Mentions] has no matching human, or the target is ambiguous)',
+        '\u2022 "allowlist_add" \u2014 add a human user to the guest allowlist (never the bot itself; resolve with users discovery first)',
+        '\u2022 "allowlist_remove" \u2014 remove a human user from the guest allowlist',
+        `\u2022 "set_presence" \u2014 change the bot's online status and activity`,
+        '\u2022 "kick" \u2014 remove a member from the server',
+        '\u2022 "timeout" \u2014 apply a communication timeout (up to 28 days)',
+        '\u2022 "remove_timeout" \u2014 remove an active timeout from a member',
+        '\u2022 "workflow" \u2014 start a monitored workflow thread for a task'
+      ].join("\n"),
+      inputSchema: {
+        action: external_exports.enum(["status", "restart", "reset", "channels", "channel_allowlist_add", "channel_allowlist_remove", "users", "allowlist_add", "allowlist_remove", "set_presence", "kick", "timeout", "remove_timeout", "workflow"]).describe("The administrative action to perform."),
+        query: external_exports.string().optional().describe("Optional channel/user name, mention, ID, or partial string to filter discovery actions."),
+        task: external_exports.string().optional().describe("Description of the task for the workflow (required for workflow action)."),
+        channel_id: external_exports.string().optional().describe("Explicit Discord channel ID for reset, workflow, or channel allowlist actions."),
+        all: external_exports.boolean().optional().describe("If true, lists all channels in the guild, even those not currently allowlisted (only for channels action)."),
+        status: external_exports.enum(["online", "idle", "dnd", "invisible"]).optional().describe("Bot online status (only for set_presence)."),
+        activity_type: external_exports.enum(["playing", "watching", "listening", "competing"]).optional().describe("Activity type (only for set_presence)."),
+        activity_name: external_exports.string().optional().describe('Activity name, e.g. "with fire" (only for set_presence).'),
+        user_id: external_exports.string().optional().describe('Stable numeric Discord user ID of the human member to moderate or allowlist. Required for allowlist/moderation. Run action "users" first when the request mentions another person, "the other user", a display name, or @mention.'),
+        guild_id: external_exports.string().optional().describe("Discord server/guild ID. Defaults to the configured server (only for kick/timeout/remove_timeout)."),
+        reason: external_exports.string().optional().describe("Optional audit-log reason (only for kick/timeout/remove_timeout)."),
+        duration_minutes: external_exports.number().optional().describe("Timeout duration in minutes. Required for timeout. Maximum 40320 (28 days).")
+      }
     },
     async ({ action, query, task, channel_id, all, status, activity_type, activity_name, user_id, guild_id, reason, duration_minutes }) => {
       const permAction = action === "status" ? "status" : action === "users" ? "user_discovery" : ["kick", "timeout", "remove_timeout", "allowlist_add", "allowlist_remove", "channel_allowlist_add", "channel_allowlist_remove"].includes(action) ? "moderation" : "admin_command";
@@ -22444,43 +22446,45 @@ function text(content, isError = false) {
 
 // src/tools/message.ts
 function registerMessageTool(server2, config3) {
-  server2.tool(
+  server2.registerTool(
     "discord_message",
-    [
-      "Interact with Discord messages. Actions:",
-      '\u2022 "send" \u2014 send a message to a DIFFERENT channel or thread than the one you are currently responding in. Do NOT use send/reply for your normal response to the current conversation; your text output is already streamed to the origin channel automatically. Only use send when the user explicitly asks to post content to a specific other channel or thread (use silent:true to suppress notifications)',
-      '\u2022 "reply" \u2014 reply to a specific message ID in a DIFFERENT channel. Do NOT use for your normal response',
-      '\u2022 "thread" \u2014 create a native Discord thread from a message or in a channel',
-      '\u2022 "edit" \u2014 edit a bot-owned message',
-      '\u2022 "delete" \u2014 delete a bot-owned message',
-      '\u2022 "react" \u2014 add a reaction (only when the reaction conveys specific meaning: acknowledgment, approval, flagging. Do not react for decoration)',
-      '\u2022 "unreact" \u2014 remove own reaction(s)',
-      '\u2022 "fetch_reactions" \u2014 list reactions on a message',
-      '\u2022 "pin" \u2014 pin a message',
-      '\u2022 "unpin" \u2014 unpin a message',
-      '\u2022 "list_pins" \u2014 list pinned messages in a channel'
-    ].join("\n"),
     {
-      action: external_exports.enum([
-        "send",
-        "reply",
-        "thread",
-        "edit",
-        "delete",
-        "react",
-        "unreact",
-        "fetch_reactions",
-        "pin",
-        "unpin",
-        "list_pins"
-      ]).describe("Action to perform"),
-      content: external_exports.string().optional().describe('Message text. For "send"/"reply": the text to deliver to the OTHER channel (never use this for your normal response \u2014 that streams automatically to the origin channel). For "edit": the new message content. For "thread": the thread name.'),
-      channel_id: external_exports.string().optional().describe("Target channel ID. Required for send unless channel_name is provided. Required for most other actions."),
-      channel_name: external_exports.string().optional().describe('Target channel name (only used for "send").'),
-      message_id: external_exports.string().optional().describe("Message ID (required for reply/edit/delete/react/unreact/fetch_reactions/pin/unpin)."),
-      files: external_exports.array(external_exports.string()).optional().describe("Optional array of absolute file paths to attach (send/reply only)"),
-      emoji: external_exports.string().optional().describe('Emoji for react/unreact (e.g. "\u2705", "\u{1F44D}", "\u{1F525}"). Omit emoji on unreact to remove all own reactions.'),
-      silent: external_exports.boolean().optional().default(false).describe("If true, suppress Discord push notifications for this message. Off by default.")
+      description: [
+        "Interact with Discord messages. Actions:",
+        '\u2022 "send" \u2014 send a message to a DIFFERENT channel or thread than the one you are currently responding in. Do NOT use send/reply for your normal response to the current conversation; your text output is already streamed to the origin channel automatically. Only use send when the user explicitly asks to post content to a specific other channel or thread (use silent:true to suppress notifications)',
+        '\u2022 "reply" \u2014 reply to a specific message ID in a DIFFERENT channel. Do NOT use for your normal response',
+        '\u2022 "thread" \u2014 create a native Discord thread from a message or in a channel',
+        '\u2022 "edit" \u2014 edit a bot-owned message',
+        '\u2022 "delete" \u2014 delete a bot-owned message',
+        '\u2022 "react" \u2014 add a reaction (only when the reaction conveys specific meaning: acknowledgment, approval, flagging. Do not react for decoration)',
+        '\u2022 "unreact" \u2014 remove own reaction(s)',
+        '\u2022 "fetch_reactions" \u2014 list reactions on a message',
+        '\u2022 "pin" \u2014 pin a message',
+        '\u2022 "unpin" \u2014 unpin a message',
+        '\u2022 "list_pins" \u2014 list pinned messages in a channel'
+      ].join("\n"),
+      inputSchema: {
+        action: external_exports.enum([
+          "send",
+          "reply",
+          "thread",
+          "edit",
+          "delete",
+          "react",
+          "unreact",
+          "fetch_reactions",
+          "pin",
+          "unpin",
+          "list_pins"
+        ]).describe("Action to perform"),
+        content: external_exports.string().optional().describe('Message text. For "send"/"reply": the text to deliver to the OTHER channel (never use this for your normal response \u2014 that streams automatically to the origin channel). For "edit": the new message content. For "thread": the thread name.'),
+        channel_id: external_exports.string().optional().describe("Target channel ID. Required for send unless channel_name is provided. Required for most other actions."),
+        channel_name: external_exports.string().optional().describe('Target channel name (only used for "send").'),
+        message_id: external_exports.string().optional().describe("Message ID (required for reply/edit/delete/react/unreact/fetch_reactions/pin/unpin)."),
+        files: external_exports.array(external_exports.string()).optional().describe("Optional array of absolute file paths to attach (send/reply only)"),
+        emoji: external_exports.string().optional().describe('Emoji for react/unreact (e.g. "\u2705", "\u{1F44D}", "\u{1F525}"). Omit emoji on unreact to remove all own reactions.'),
+        silent: external_exports.boolean().optional().default(false).describe("If true, suppress Discord push notifications for this message. Off by default.")
+      }
     },
     async ({ action, content = "", channel_id, channel_name, message_id, files, emoji: emoji2, silent }) => {
       const gate = authorizeMcpToolAction("outbound_discord", config3);
@@ -22677,13 +22681,15 @@ function pendingSendBody(body, responseData) {
 
 // src/tools/history.ts
 function registerHistoryTool(server2, config3) {
-  server2.tool(
+  server2.registerTool(
     "discord_history",
-    "Read recent Discord message exchanges and the conversation memory buffer. Use this to see what has been discussed.",
     {
-      limit: external_exports.number().min(1).max(30).default(10).optional().describe("Number of recent exchanges to return (1-30, default 10)"),
-      channel_id: external_exports.string().describe("Explicit channel ID to get history for. DM channel IDs work here too."),
-      scope: external_exports.enum(["current", "archived", "all"]).default("current").optional().describe("Whether to read only the active conversation, only archived sessions, or both.")
+      description: "Read recent Discord message exchanges and the conversation memory buffer. Use this to see what has been discussed.",
+      inputSchema: {
+        limit: external_exports.number().min(1).max(30).default(10).optional().describe("Number of recent exchanges to return (1-30, default 10)"),
+        channel_id: external_exports.string().describe("Explicit channel ID to get history for. DM channel IDs work here too."),
+        scope: external_exports.enum(["current", "archived", "all"]).default("current").optional().describe("Whether to read only the active conversation, only archived sessions, or both.")
+      }
     },
     async ({ limit, channel_id, scope = "current" }) => {
       const gate = authorizeMcpToolAction("history", config3);
@@ -22779,12 +22785,14 @@ var import_promises = require("node:fs/promises");
 var path5 = __toESM(require("node:path"), 1);
 var execFileAsync = (0, import_node_util.promisify)(import_node_child_process2.execFile);
 function registerFindMediaTool(server2, config3) {
-  server2.tool(
+  server2.registerTool(
     "discord_find_media",
-    "Find local media files on the host machine using mdfind (macOS). Use this when the user asks for images, videos, audio, screenshots, or other media from their device.",
     {
-      query: external_exports.string().describe('Search query (e.g. "luffy", "screenshot")'),
-      limit: external_exports.number().optional().describe("Maximum results to return. Default 15.")
+      description: "Find local media files on the host machine using mdfind (macOS). Use this when the user asks for images, videos, audio, screenshots, or other media from their device.",
+      inputSchema: {
+        query: external_exports.string().describe('Search query (e.g. "luffy", "screenshot")'),
+        limit: external_exports.number().optional().describe("Maximum results to return. Default 15.")
+      }
     },
     async ({ query, limit = 15 }) => {
       const gate = authorizeMcpToolAction("media_search", config3);
@@ -22848,21 +22856,23 @@ function shuffle(items) {
 
 // src/tools/cron.ts
 function registerCronTools(server2, config3) {
-  server2.tool(
+  server2.registerTool(
     "discord_cron",
-    'Manage scheduled messages and reminders. Actions: "schedule_reminder", "schedule_cron", "list", "delete".',
     {
-      action: external_exports.enum(["schedule_reminder", "schedule_cron", "list", "delete"]).describe("The cron action to perform."),
-      message: external_exports.string().optional().describe("The exact final Discord message to send (required for schedule actions)."),
-      cron_expression: external_exports.string().optional().describe('The cron schedule expression, e.g. "0 9 * * *" (required for schedule_cron).'),
-      delay_minutes: external_exports.number().positive().optional().describe("Delay in minutes before reminder fires."),
-      delay_hours: external_exports.number().positive().optional().describe("Additional delay in hours."),
-      delay_days: external_exports.number().positive().optional().describe("Additional delay in days."),
-      deliver_at: external_exports.string().optional().describe("Optional ISO-8601 timestamp for when to fire."),
-      channel_id: external_exports.string().optional().describe("Explicit target Discord channel ID. Required for schedule actions unless channel_name is provided."),
-      channel_name: external_exports.string().optional().describe("Explicit target Discord channel name. Required for schedule actions unless channel_id is provided."),
-      run_once: external_exports.boolean().optional().describe("Whether this job should delete itself after first run. Defaults to true for reminders."),
-      job_id: external_exports.string().optional().describe("The ID of the job to delete (required for delete).")
+      description: 'Manage scheduled messages and reminders. Actions: "schedule_reminder", "schedule_cron", "list", "delete".',
+      inputSchema: {
+        action: external_exports.enum(["schedule_reminder", "schedule_cron", "list", "delete"]).describe("The cron action to perform."),
+        message: external_exports.string().optional().describe("The exact final Discord message to send (required for schedule actions)."),
+        cron_expression: external_exports.string().optional().describe('The cron schedule expression, e.g. "0 9 * * *" (required for schedule_cron).'),
+        delay_minutes: external_exports.number().positive().optional().describe("Delay in minutes before reminder fires."),
+        delay_hours: external_exports.number().positive().optional().describe("Additional delay in hours."),
+        delay_days: external_exports.number().positive().optional().describe("Additional delay in days."),
+        deliver_at: external_exports.string().optional().describe("Optional ISO-8601 timestamp for when to fire."),
+        channel_id: external_exports.string().optional().describe("Explicit target Discord channel ID. Required for schedule actions unless channel_name is provided."),
+        channel_name: external_exports.string().optional().describe("Explicit target Discord channel name. Required for schedule actions unless channel_id is provided."),
+        run_once: external_exports.boolean().optional().describe("Whether this job should delete itself after first run. Defaults to true for reminders."),
+        job_id: external_exports.string().optional().describe("The ID of the job to delete (required for delete).")
+      }
     },
     async ({ action, message, cron_expression, delay_minutes, delay_hours, delay_days, deliver_at, channel_id, channel_name, run_once, job_id }) => {
       const gate = authorizeMcpToolAction("cron", config3);
@@ -22935,11 +22945,13 @@ function registerCronTools(server2, config3) {
 
 // src/tools/fetch-web-page.ts
 function registerFetchWebPageTool(server2, config3) {
-  server2.tool(
+  server2.registerTool(
     "discord_fetch_web_page",
-    "Fetch and extract the clean text content of a web page/URL. Use this instead of web_fetch to read the content of any links or websites.",
     {
-      url: external_exports.string().url().describe("The URL to fetch (must start with http:// or https://)")
+      description: "Fetch and extract the clean text content of a web page/URL. Use this instead of web_fetch to read the content of any links or websites.",
+      inputSchema: {
+        url: external_exports.string().url().describe("The URL to fetch (must start with http:// or https://)")
+      }
     },
     async ({ url }) => {
       const gate = authorizeMcpToolAction("external_web", config3);

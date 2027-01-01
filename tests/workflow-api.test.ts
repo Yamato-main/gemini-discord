@@ -338,7 +338,7 @@ describe('Admin Tool Workflow Action', () => {
 
     let handler: any;
     const server = new McpServer({ name: 'test', version: '1.0.0' });
-    (vi.spyOn(server, 'tool') as any).mockImplementation((name: string, desc: string, schema: unknown, h: unknown) => {
+    (vi.spyOn(server, 'registerTool') as any).mockImplementation((name: string, _config: unknown, h: unknown) => {
       if (name === 'discord_admin') handler = h;
     });
 
@@ -378,7 +378,7 @@ describe('Admin Tool Workflow Action', () => {
 
     let handler: any;
     const server = new McpServer({ name: 'test', version: '1.0.0' });
-    (vi.spyOn(server, 'tool') as any).mockImplementation((name: string, desc: string, schema: unknown, h: unknown) => {
+    (vi.spyOn(server, 'registerTool') as any).mockImplementation((name: string, _config: unknown, h: unknown) => {
       if (name === 'discord_admin') handler = h;
     });
 
@@ -403,7 +403,7 @@ describe('Admin Tool Workflow Action', () => {
 
     let handler: any;
     const server = new McpServer({ name: 'test', version: '1.0.0' });
-    (vi.spyOn(server, 'tool') as any).mockImplementation((name: string, desc: string, schema: unknown, h: unknown) => {
+    (vi.spyOn(server, 'registerTool') as any).mockImplementation((name: string, _config: unknown, h: unknown) => {
       if (name === 'discord_admin') handler = h;
     });
 

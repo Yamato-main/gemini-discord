@@ -10,35 +10,37 @@ import {
 } from './pending-delivery.js';
 
 export function registerMessageTool(server: McpServer, config: Config): void {
-  server.tool(
+  server.registerTool(
     'discord_message',
-    [
-      'Interact with Discord messages. Actions:',
-      '• "send" — send a message to a DIFFERENT channel or thread than the one you are currently responding in. Do NOT use send/reply for your normal response to the current conversation; your text output is already streamed to the origin channel automatically. Only use send when the user explicitly asks to post content to a specific other channel or thread (use silent:true to suppress notifications)',
-      '• "reply" — reply to a specific message ID in a DIFFERENT channel. Do NOT use for your normal response',
-      '• "thread" — create a native Discord thread from a message or in a channel',
-      '• "edit" — edit a bot-owned message',
-      '• "delete" — delete a bot-owned message',
-      '• "react" — add a reaction (only when the reaction conveys specific meaning: acknowledgment, approval, flagging. Do not react for decoration)',
-      '• "unreact" — remove own reaction(s)',
-      '• "fetch_reactions" — list reactions on a message',
-      '• "pin" — pin a message',
-      '• "unpin" — unpin a message',
-      '• "list_pins" — list pinned messages in a channel',
-    ].join('\n'),
     {
-      action: z.enum([
-        'send', 'reply', 'thread', 'edit', 'delete',
-        'react', 'unreact', 'fetch_reactions',
-        'pin', 'unpin', 'list_pins',
-      ]).describe('Action to perform'),
-      content: z.string().optional().describe('Message text. For "send"/"reply": the text to deliver to the OTHER channel (never use this for your normal response — that streams automatically to the origin channel). For "edit": the new message content. For "thread": the thread name.'),
-      channel_id: z.string().optional().describe('Target channel ID. Required for send unless channel_name is provided. Required for most other actions.'),
-      channel_name: z.string().optional().describe('Target channel name (only used for "send").'),
-      message_id: z.string().optional().describe('Message ID (required for reply/edit/delete/react/unreact/fetch_reactions/pin/unpin).'),
-      files: z.array(z.string()).optional().describe('Optional array of absolute file paths to attach (send/reply only)'),
-      emoji: z.string().optional().describe('Emoji for react/unreact (e.g. "✅", "👍", "🔥"). Omit emoji on unreact to remove all own reactions.'),
-      silent: z.boolean().optional().default(false).describe('If true, suppress Discord push notifications for this message. Off by default.'),
+      description: [
+        'Interact with Discord messages. Actions:',
+        '• "send" — send a message to a DIFFERENT channel or thread than the one you are currently responding in. Do NOT use send/reply for your normal response to the current conversation; your text output is already streamed to the origin channel automatically. Only use send when the user explicitly asks to post content to a specific other channel or thread (use silent:true to suppress notifications)',
+        '• "reply" — reply to a specific message ID in a DIFFERENT channel. Do NOT use for your normal response',
+        '• "thread" — create a native Discord thread from a message or in a channel',
+        '• "edit" — edit a bot-owned message',
+        '• "delete" — delete a bot-owned message',
+        '• "react" — add a reaction (only when the reaction conveys specific meaning: acknowledgment, approval, flagging. Do not react for decoration)',
+        '• "unreact" — remove own reaction(s)',
+        '• "fetch_reactions" — list reactions on a message',
+        '• "pin" — pin a message',
+        '• "unpin" — unpin a message',
+        '• "list_pins" — list pinned messages in a channel',
+      ].join('\n'),
+      inputSchema: {
+        action: z.enum([
+          'send', 'reply', 'thread', 'edit', 'delete',
+          'react', 'unreact', 'fetch_reactions',
+          'pin', 'unpin', 'list_pins',
+        ]).describe('Action to perform'),
+        content: z.string().optional().describe('Message text. For "send"/"reply": the text to deliver to the OTHER channel (never use this for your normal response — that streams automatically to the origin channel). For "edit": the new message content. For "thread": the thread name.'),
+        channel_id: z.string().optional().describe('Target channel ID. Required for send unless channel_name is provided. Required for most other actions.'),
+        channel_name: z.string().optional().describe('Target channel name (only used for "send").'),
+        message_id: z.string().optional().describe('Message ID (required for reply/edit/delete/react/unreact/fetch_reactions/pin/unpin).'),
+        files: z.array(z.string()).optional().describe('Optional array of absolute file paths to attach (send/reply only)'),
+        emoji: z.string().optional().describe('Emoji for react/unreact (e.g. "✅", "👍", "🔥"). Omit emoji on unreact to remove all own reactions.'),
+        silent: z.boolean().optional().default(false).describe('If true, suppress Discord push notifications for this message. Off by default.'),
+      },
     },
     async ({ action, content = '', channel_id, channel_name, message_id, files, emoji, silent }) => {
       const gate = authorizeMcpToolAction('outbound_discord', config);

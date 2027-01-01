@@ -4,11 +4,13 @@ import type { Config } from '../shared/types.js';
 import { authorizeMcpToolAction, formatPermissionDenial } from '../daemon/permissions.js';
 
 export function registerFetchWebPageTool(server: McpServer, config: Config) {
-  server.tool(
+  server.registerTool(
     'discord_fetch_web_page',
-    'Fetch and extract the clean text content of a web page/URL. Use this instead of web_fetch to read the content of any links or websites.',
     {
-      url: z.string().url().describe('The URL to fetch (must start with http:// or https://)'),
+      description: 'Fetch and extract the clean text content of a web page/URL. Use this instead of web_fetch to read the content of any links or websites.',
+      inputSchema: {
+        url: z.string().url().describe('The URL to fetch (must start with http:// or https://)'),
+      },
     },
     async ({ url }) => {
       const gate = authorizeMcpToolAction('external_web', config); // Outbound network access check
